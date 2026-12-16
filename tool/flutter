@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Bootstraps a pinned Flutter SDK outside the project (cache dir) and runs it.
+# Usage: tool/flutter <flutter args>
+set -euo pipefail
+
+FLUTTER_VERSION="${FLUTTER_VERSION:-3.50.3}"
+CACHE_ROOT="${FREECODE_FLUTTER_CACHE:-$HOME/.cache/flutter-sdk}"
+SDK="$CACHE_ROOT/flutter"
+BASE="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux"
+
+if [ ! -x "$SDK/bin/flutter" ] || [ ! -x "$SDK/bin/cache/dart-sdk/bin/dart" ]; then
+  echo "Installing Flutter $FLUTTER_VERSION into $CACHE_ROOT ..." >&2
+  mkdir -p "$CACHE_ROOT"
+  ARCHIVE="$BASE/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+  curl -sL "$ARCHIVE" | python3 "$(dirname "$0")/extract_flutter.py" "$CACHE_ROOT"
+fi
+
+# The Flutter tool expects a git checkout with bin/internal/engine.version
+# tracked; otherwise it tries to download a mismatched Dart SDK. A minimal local
+# repo (one commit, everything else excluded) is enough.
+# Rebuilt when missing *or* broken (an interrupted gc can leave .git without
+# objects, and then every flutter command dies with "not a git repository").
+if ! git -C "$SDK" rev-parse --verify HEAD >/dev/null 2>&1; then
+  rm -rf "$SDK/.git"
+  (cd "$SDK" && git init -q && git remote add origin https://github.com/flutter/flutter.git \
+    && printf '*\n' > .git/info/exclude \
+    && git add -f bin/internal/engine.version >/dev/null 2>&1 \
+    && git -c user.email=dev@localhost -c user.name=dev commit -qm "flutter sdk" \
+    && git tag "$FLUTTER_VERSION")
+fi
+
+# With a minimal git repo the tool cannot derive the engine revision from
+# history, so the cached stamps are written explicitly from engine.version.
+ENGINE="$(cat "$SDK/bin/internal/engine.version" 2>/dev/null || true)"
+if [ -n "$ENGINE" ]; then
+  for stamp in engine.stamp dart-sdk.stamp; do
+    # Only rewrite when the value is wrong: touching these files makes the
+    # tool rebuild its snapshot.
+    if [ "$(cat "$SDK/bin/cache/$stamp" 2>/dev/null)" != "$ENGINE" ]; then
+      printf '%s' "$ENGINE" > "$SDK/bin/cache/$stamp"
+    fi
+  done
+  [ -s "$SDK/bin/cache/engine.realm" ] || : > "$SDK/bin/cache/engine.realm"
+  rm -f "$SDK/bin/cache/dart-sdk-linux-x64.zip"
+
+  # The tool snapshot is keyed by the git revision, not the engine version.
+  REVISION="$(git -C "$SDK" rev-parse HEAD 2>/dev/null || echo unknown)"
+  if [ "$(cat "$SDK/bin/cache/flutter_tools.stamp" 2>/dev/null)" != "$REVISION:" ]; then
+    printf '%s' "$REVISION:" > "$SDK/bin/cache/flutter_tools.stamp"
+    touch "$SDK/packages/flutter_tools/pubspec.lock"
+  fi
+fi
+
+export PATH="$SDK/bin:$PATH"
+export FLUTTER_SUPPRESS_ANALYTICS=true
+git config --global --add safe.directory "$SDK" 2>/dev/null || true
+exec "$SDK/bin/flutter" "$@"

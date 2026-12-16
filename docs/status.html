@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auristen — estado do projeto</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin:0; font:16px/1.55 system-ui, sans-serif; background:#0d0f0e; color:#e8ecea; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px 64px; }
+h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing:-.02em; }
+p.lead { color:#9fb3ac; margin-top:0; }
+section { border:1px solid #24322d; border-radius: 12px; padding: 16px 18px; margin: 18px 0; background:#121715; }
+h2 { font-size: 1rem; text-transform: uppercase; letter-spacing:.08em; color:#7fd1b9; margin:0 0 10px; }
+ul { margin:0; padding-left: 1.15em; }
+li { margin: 4px 0; }
+li.done::marker { content:"✓  "; color:#7fd1b9; }
+code { background:#1b2421; padding:1px 5px; border-radius:4px; font-size:.9em; }
+.note { border-color:#4a3a18; background:#1c1710; }
+.note h2 { color:#e0b96a; }
+.shots { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); }
+.shots figure { margin:0; }
+.shots img { width:100%; height:auto; border-radius:8px; border:1px solid #24322d; display:block; }
+.shots figcaption { font-size:.85rem; color:#9fb3ac; margin-top:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Auristen</h1>
+  <p class="lead">Reprodutor de música pessoal, local e offline, em Flutter (Android + Linux).</p>
+
+  <section class="note">
+    <h2>Por que esta página existe</h2>
+    <p>O Auristen é um app Flutter de desktop e Android, não um site. Este ambiente de nuvem
+    não tem GTK, CMake, MPV nem Android SDK, então o aplicativo não pode ser compilado nem
+    aberto aqui. Esta página só relata o estado real do código, verificado com
+    <code>flutter analyze</code> e <code>flutter test</code>.</p>
+    <p>Para rodar de verdade: <code>flutter pub get</code> e <code>flutter run -d linux</code>
+    (ou <code>flutter build apk</code>). Detalhes em <code>docs/BUILD.md</code>.</p>
+  </section>
+
+  <section>
+    <h2>Funciona no código</h2>
+    <ul>
+      <li class="done">Biblioteca: adicionar/remover pastas, varredura com progresso, tags e capas</li>
+      <li class="done">Reescaneamento incremental; arquivos sumidos marcados como ausentes</li>
+      <li class="done">Player, fila (reordenar/remover/limpar), aleatório, repetir, volume, seek</li>
+      <li class="done">Navegação: músicas, álbuns, artistas, gêneros, playlists, favoritas</li>
+      <li class="done">Playlists completas, favoritos e tema claro/escuro</li>
+      <li class="done">Estatísticas: tempo ouvido com pausa/seek ignorados, regra dos 50%</li>
+      <li class="done">Retrospectiva mensal/anual e letras (LRC sincronizado, LRCLIB, edição manual)</li>
+      <li class="done">Android: notificação e tela de bloqueio via audio_service</li>
+      <li class="done">Android: importação de pastas pelo seletor SAF, com acesso persistido</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Verificação desta versão</h2>
+    <ul>
+      <li class="done">flutter analyze — sem problemas</li>
+      <li class="done">flutter test — 45 testes passando</li>
+      <li class="done">Músicas em ordem alfabética com acentos (Água junto de A)</li>
+      <li class="done">Álbuns e Gêneros removidos da navegação e da retrospectiva</li>
+      <li class="done">Retrospectiva lista apenas meses/anos com histórico</li>
+      <li class="done">Atalho Linux instalável com <code>./tool/instalar.sh</code></li>
+      <li class="done">Sem libmpv o app abre normalmente e avisa que o áudio está desativado, em vez de fechar na abertura</li>
+      <li class="done">Build Linux concluído (<code>build/linux/x64/debug/bundle/auristen</code>)</li>
+      <li class="done">App aberto num servidor gráfico virtual: importou uma pasta real, leu
+        tags e capa incorporada e listou as faixas</li>
+      <li>Áudio não sai neste servidor: o contêiner não tem placa de som
+        (<code>/dev/snd</code>), então o player mostra o aviso de erro em vez de tocar</li>
+      <li>Não testado em aparelho Android nem em desktop Linux com som</li>
+    </ul>
+  </section>
+
+
+  <section>
+    <h2>Como ficou (capturas reais)</h2>
+    <p>Telas do app compilado rodando aqui, com uma pasta de teste importada.</p>
+    <div class="shots">
+      <figure>
+        <img src="img/biblioteca.png" alt="Biblioteca do Auristen com três faixas importadas">
+        <figcaption>Biblioteca: varredura automática da pasta, tags e capa lidas do arquivo</figcaption>
+      </figure>
+      <figure>
+        <img src="img/player.png" alt="Tela do player com capa, controles e progresso">
+        <figcaption>Player aberto pela lista; sem placa de som, mostra o aviso de reprodução</figcaption>
+      </figure>
+    </div>
+  </section>
+  <section>
+    <h2>Pendente</h2>
+    <ul>
+      <li>Nenhuma verificação visual do player, letras ou retrospectiva</li>
+      <li>Importação SAF coberta por testes com dublê, não em aparelho real</li>
+      <li>Testes em dispositivo real e ajustes de áudio por plataforma</li>
+      <li>Confirmar reprodução de content:// (SAF) no ExoPlayer em aparelho real</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
