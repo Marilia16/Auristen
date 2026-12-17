@@ -1,0 +1,47 @@
+# Gera o AppImage do Auristen no Ubuntu 22.04 (glibc mais antiga = o AppImage
+# abre em mais distros) e, ao criar uma tag como v1.0.1, anexa o arquivo à
+# Release do GitHub para o pessoal baixar.
+#
+# Como usar: faça commit do projeto no GitHub; depois, para publicar uma versão:
+#   git tag v1.0.1 && git push origin v1.0.1
+# Também dá para rodar à mão: aba Actions > AppImage > Run workflow.
+name: AppImage
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar dependências do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libasound2-dev libmpv-dev \
+            xz-utils curl python3 git
+
+      - name: Gerar o AppImage
+        run: |
+          chmod +x tool/*.sh tool/flutter
+          ./tool/gerar-appimage.sh
+
+      - name: Guardar o arquivo na execução
+        uses: actions/upload-artifact@v4
+        with:
+          name: Auristen-AppImage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+      - name: Publicar na Release (só quando for uma tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.AppImage

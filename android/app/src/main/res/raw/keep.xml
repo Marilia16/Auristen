@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O audio_service procura o ícone da notificação pelo NOME (em tempo de
+     execução). Sem isto, o build de release acha que o ícone não é usado e o
+     apaga: a notificação fica sem ícone e o app fecha ao tocar uma música. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/*" />

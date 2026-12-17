@@ -43,3 +43,13 @@ freecode reads this file before every change. Add anything it should always reme
 - Android: importar = `saf.openDocument` (seletor de arquivos) + `getDocumentContent`; exportar = `saf.openDocumentTree(grantWritePermission: true, persistablePermission: false)` + `saf.createFileAsBytes`. Assinaturas conferidas no código do shared_storage v0.8.1 (GitHub). Linux: caminho digitado (arquivo, ou pasta com `auristen-historico-*.json`).
 - Só o histórico viaja. Favoritas/playlists não (dependem das músicas de cada aparelho).
 - Testes: `test/history_sync_test.dart` (não rodados no contêiner).
+
+## AppImage (Linux)
+- `tool/gerar-appimage.sh` monta `build/appimage/AppDir` (bundle em `usr/lib/auristen/`, `AppRun`, `.desktop`, ícones), leva o `libmpv` + dependências com o `linuxdeploy` (`--library`), REMOVE as libs que o GTK do sistema também usa (glib, cairo, pango, wayland… lista `HOST_LIBS`) e empacota com o `appimagetool`. Saída: `dist/Auristen-<versão>-x86_64.AppImage`.
+- `AppRun` define `LC_NUMERIC=C`, `LD_LIBRARY_PATH` (usr/lib e usr/lib/auristen/lib) e o mesmo `LD_PRELOAD` do libgcc_s do atalho do `instalar.sh`.
+- O `media_kit` tenta `libmpv.so`, `libmpv.so.2` e `libmpv.so.1` (conferido no código), então serve o libmpv de qualquer distro.
+- Gerar numa distro com glibc velha (CI: `ubuntu-22.04` em `.github/workflows/appimage.yml`, dispara em tag `v*`). Gerado no Arch só roda em distros de glibc igual ou mais nova.
+- Testado no contêiner só o empacotamento com um app de mentirinha (AppRun, libmpv carregado de dentro, sem libs faltando). NÃO testado com o Flutter real nem em distros de verdade. Guia do usuário: `docs/BAIXAR-NO-LINUX.md`.
+
+## Android: ícone da notificação e `res/raw/keep.xml`
+- `androidNotificationIcon: 'drawable/ic_stat_music'` (lib/main.dart) é resolvido pelo NOME em tempo de execução. Sem `android/app/src/main/res/raw/keep.xml` (`tools:keep="@drawable/*"`), o build de release apaga o ícone, o `audio_service` chama `setSmallIcon(0)` e o app FECHA ao tocar a primeira música ("auristen fechou porque este app tem um bug"). Builds de debug não mostram o problema (não encolhem recursos). Não remover o keep.xml.

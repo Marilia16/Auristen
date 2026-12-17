@@ -5,6 +5,15 @@
 Reprodutor de música pessoal, local e offline, em Flutter. Nada de contas,
 servidor, nuvem ou coleta de dados. O app apenas lê os arquivos que você aponta.
 
+## Baixar e usar no Linux (sem projeto, sem terminal)
+
+Quem só quer usar o app baixa o **AppImage** (um arquivo só, com o player de
+áudio dentro) e dá duplo clique: veja `docs/BAIXAR-NO-LINUX.md`. Para gerar o
+arquivo: `./tool/gerar-appimage.sh` (sai em `dist/Auristen-<versão>-x86_64.AppImage`).
+Para distribuir, use o workflow `.github/workflows/appimage.yml`: ao enviar uma
+tag como `v1.0.1` para o GitHub, ele gera o AppImage no Ubuntu 22.04 (abre em
+mais distros que um gerado no Arch) e o anexa à Release.
+
 ## O que já funciona
 
 - Retrospectiva entre aparelhos: Configurações → *Exportar histórico* salva um
