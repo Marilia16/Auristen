@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import '../playback/playback_controller.dart';
+import 'track_actions.dart';
 import 'widgets.dart';
 
 Future<String?> askPlaylistName(BuildContext context, {String? initial}) {
@@ -420,10 +421,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(formatDuration(track.durationMs)),
-                      IconButton(
-                        tooltip: 'Remover da playlist',
-                        icon: const Icon(Icons.close),
-                        onPressed: () async {
+                      TrackActionsButton(
+                        track: track,
+                        controller: widget.controller,
+                        db: widget.db,
+                        onChanged: _load,
+                        onRemoveFromPlaylist: () async {
                           await widget.db.removeFromPlaylist(
                             _playlist.id,
                             track.id,

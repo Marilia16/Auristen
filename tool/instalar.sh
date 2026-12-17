@@ -9,7 +9,7 @@
 # Tudo fica dentro de ~/.local (ou de $AURISTEN_PREFIX, se você definir):
 #   ~/.local/share/auristen/app/auristen        o executável
 #   ~/.local/share/applications/auristen.desktop  atalho no menu
-#   ~/.local/share/icons/hicolor/scalable/apps/auristen.svg  ícone
+#   ~/.local/share/icons/hicolor/NxN/apps/auristen.png  ícone (48 a 512 px)
 #   ~/.local/bin/auristen                       comando no terminal
 #
 # A biblioteca, o banco e as configurações continuam em
@@ -23,7 +23,8 @@ cd "$ROOT" || exit 1
 PREFIX="${AURISTEN_PREFIX:-$HOME/.local}"
 APP_DIR="$PREFIX/share/auristen"
 DESKTOP_DIR="$PREFIX/share/applications"
-ICON_DIR="$PREFIX/share/icons/hicolor/scalable/apps"
+ICON_THEME="$PREFIX/share/icons/hicolor"
+ICON_SIZES="48 64 128 256 512"
 BIN_DIR="$PREFIX/bin"
 MODE="release"
 BUNDLE=""
@@ -53,15 +54,20 @@ done
 
 APP_DIR="$PREFIX/share/auristen"
 DESKTOP_DIR="$PREFIX/share/applications"
-ICON_DIR="$PREFIX/share/icons/hicolor/scalable/apps"
+ICON_THEME="$PREFIX/share/icons/hicolor"
+ICON_SIZES="48 64 128 256 512"
 BIN_DIR="$PREFIX/bin"
 DESKTOP_FILE="$DESKTOP_DIR/auristen.desktop"
-ICON_FILE="$ICON_DIR/auristen.svg"
+# Ícone antigo (SVG roxo): removido para não ter prioridade sobre os PNGs.
+OLD_ICON_FILE="$ICON_THEME/scalable/apps/auristen.svg"
 
 if [ "$REMOVE" = "1" ]; then
   rm -f "$DESKTOP_FILE" "$BIN_DIR/auristen"
   rm -rf "$APP_DIR"
-  rm -f "$ICON_FILE"
+  rm -f "$OLD_ICON_FILE"
+  for size in $ICON_SIZES; do
+    rm -f "$ICON_THEME/${size}x${size}/apps/auristen.png"
+  done
   if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$DESKTOP_DIR" >/dev/null 2>&1 || true
   fi
@@ -112,15 +118,20 @@ if [ ! -x "$BUNDLE/auristen" ]; then
   exit 1
 fi
 
-mkdir -p "$APP_DIR" "$DESKTOP_DIR" "$ICON_DIR" "$BIN_DIR" || exit 1
+mkdir -p "$APP_DIR" "$DESKTOP_DIR" "$BIN_DIR" || exit 1
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR"
 cp -a "$BUNDLE/." "$APP_DIR/" || { echo "Falha ao copiar o app." >&2; exit 1; }
 chmod +x "$APP_DIR/auristen"
 
-if [ -f "$ROOT/assets/auristen.svg" ]; then
-  cp "$ROOT/assets/auristen.svg" "$ICON_FILE"
-fi
+rm -f "$OLD_ICON_FILE"
+for size in $ICON_SIZES; do
+  if [ -f "$ROOT/assets/icons/auristen-$size.png" ]; then
+    mkdir -p "$ICON_THEME/${size}x${size}/apps"
+    cp "$ROOT/assets/icons/auristen-$size.png" \
+      "$ICON_THEME/${size}x${size}/apps/auristen.png"
+  fi
+done
 
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]

@@ -108,3 +108,50 @@ int compareAlphabetically(String a, String b) {
   if (byKey != 0) return byKey;
   return a.toLowerCase().compareTo(b.toLowerCase());
 }
+
+/// Letter used by the quick filter: `A`-`Z` for names that start with a
+/// letter (accents folded: "Édith" -> `E`) and `#` for digits, symbols or
+/// empty names. Leading punctuation is ignored, like in [alphabeticalKey].
+String initialLetter(String text) {
+  final key = alphabeticalKey(text);
+  if (key.isEmpty) return '#';
+  final unit = key.codeUnitAt(0);
+  final isLetter = unit >= 0x61 && unit <= 0x7A;
+  return isLetter ? String.fromCharCode(unit - 0x20) : '#';
+}
+
+/// Search key: lower case, accents removed, apostrophes dropped and every
+/// other run of punctuation collapsed into a single space, so that
+/// "Don't Stop" and "dont stop" and "DON'T-STOP" all compare equally.
+String searchKey(String text) {
+  final buffer = StringBuffer();
+  var pendingSpace = false;
+  for (final rune in text.toLowerCase().runes) {
+    final char = String.fromCharCode(rune);
+    if (char == "'" || char == '\u2019') continue;
+    final base = _folded[char] ?? char;
+    for (final unit in base.codeUnits) {
+      final isDigit = unit >= 0x30 && unit <= 0x39;
+      final isLetter = unit >= 0x61 && unit <= 0x7A;
+      if (isDigit || isLetter) {
+        if (pendingSpace && buffer.isNotEmpty) buffer.write(' ');
+        pendingSpace = false;
+        buffer.writeCharCode(unit);
+      } else {
+        pendingSpace = true;
+      }
+    }
+  }
+  return buffer.toString();
+}
+
+/// Whether every word typed in [query] appears somewhere in [fields],
+/// ignoring case and accents ("cora" finds "Coração"; "queen bohemian" finds
+/// "Bohemian Rhapsody" by Queen). An empty query matches everything.
+bool matchesSearch(Iterable<String> fields, String query) {
+  final tokens =
+      searchKey(query).split(' ').where((token) => token.isNotEmpty).toList();
+  if (tokens.isEmpty) return true;
+  final haystack = fields.map(searchKey).join(' ');
+  return tokens.every((token) => haystack.contains(token));
+}

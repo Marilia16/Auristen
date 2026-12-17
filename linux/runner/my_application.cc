@@ -34,6 +34,8 @@ static void my_application_activate(GApplication* application) {
   // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
 
   gtk_window_set_title(window, "auristen");
+  // Uses the "auristen" icon installed by tool/instalar.sh (hicolor theme).
+  gtk_window_set_default_icon_name("auristen");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(

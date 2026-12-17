@@ -6,10 +6,12 @@ import '../data/models.dart';
 import '../library/folder_picker.dart';
 import '../library/scanner.dart';
 import '../playback/playback_controller.dart';
+import 'library_filter.dart';
 import 'player_screen.dart';
 import 'playlist_page.dart';
 import 'retrospective_page.dart';
 import 'settings_page.dart';
+import 'track_actions.dart';
 import 'widgets.dart';
 
 enum LibraryTab { tracks, artists, playlists, favorites }
@@ -295,51 +297,70 @@ class _AppShellState extends State<AppShell> {
     final grid = widget.settings.gridView;
     switch (_tab) {
       case LibraryTab.tracks:
-        return _TrackList(
-          tracks: _tracks,
-          emptyTitle: 'Sua biblioteca está vazia',
-          emptyMessage: _folders.isEmpty
-              ? 'Adicione uma pasta com seus arquivos de áudio. O Auristen só lê '
-                    'os arquivos: nada é movido, alterado ou enviado para a internet.'
-              : 'Toque em reescanear para procurar músicas na pasta adicionada.',
-          emptyAction: _folders.isEmpty ? 'Adicionar pasta' : 'Reescanear',
-          onEmptyAction: _folders.isEmpty ? _addFolder : _rescan,
-          grid: grid,
-          onPlay: (track) =>
-              _playTracks(_tracks, startIndex: _tracks.indexOf(track)),
-          onMenu: (track) => _trackMenu(track, _tracks),
-          onFavorite: (track) async {
-            await widget.db.setFavorite(track.id, !track.isFavorite);
-            await _reload();
-          },
+        return FilterableLibrary<MusicTrack>(
+          key: const ValueKey('library-tracks'),
+          items: _tracks,
+          nameOf: (track) => track.displayTitle,
+          searchFieldsOf: (track) => [
+            track.displayTitle,
+            track.displayArtist,
+            track.displayAlbum,
+          ],
+          searchHint: 'Buscar música, artista ou álbum',
+          builder: (context, visible) => _TrackList(
+            tracks: visible,
+            emptyTitle: 'Sua biblioteca está vazia',
+            emptyMessage: _folders.isEmpty
+                ? 'Adicione uma pasta com seus arquivos de áudio. O Auristen só lê '
+                      'os arquivos: nada é movido, alterado ou enviado para a internet.'
+                : 'Toque em reescanear para procurar músicas na pasta adicionada.',
+            emptyAction: _folders.isEmpty ? 'Adicionar pasta' : 'Reescanear',
+            onEmptyAction: _folders.isEmpty ? _addFolder : _rescan,
+            grid: grid,
+            // A fila é sempre a biblioteca inteira, começando na música
+            // tocada: buscar/filtrar só ajuda a achar a música, não limita
+            // o que toca depois dela.
+            onPlay: (track) =>
+                _playTracks(_tracks, startIndex: _tracks.indexOf(track)),
+            onMenu: (track) => _trackMenu(track, _tracks),
+            controller: widget.controller,
+            db: widget.db,
+            onChanged: _reload,
+          ),
         );
       case LibraryTab.favorites:
         return _TrackList(
           tracks: _favorites,
           emptyTitle: 'Nenhuma favorita ainda',
           emptyMessage:
-              'Toque na estrela ou segure uma música para favoritá-la.',
+              'Toque nos três pontinhos de uma música e escolha Favoritar.',
           grid: grid,
           onPlay: (track) =>
               _playTracks(_favorites, startIndex: _favorites.indexOf(track)),
           onMenu: (track) => _trackMenu(track, _favorites),
-          onFavorite: (track) async {
-            await widget.db.setFavorite(track.id, !track.isFavorite);
-            await _reload();
-          },
+          controller: widget.controller,
+          db: widget.db,
+          onChanged: _reload,
         );
       case LibraryTab.artists:
-        return _GroupList(
-          groups: _artists,
-          grid: grid,
-          icon: Icons.person_outline,
-          emptyTitle: 'Nenhum artista',
-          emptyMessage: 'Os artistas vêm das tags dos seus arquivos.',
-          onOpen: (group) async {
-            final tracks = await widget.db.byArtist(group.name);
-            if (!mounted) return;
-            await _openCollection(group.displayName, 'Artista', tracks);
-          },
+        return FilterableLibrary<LibraryGroup>(
+          key: const ValueKey('library-artists'),
+          items: _artists,
+          nameOf: (group) => group.displayName,
+          searchFieldsOf: (group) => [group.displayName],
+          searchHint: 'Buscar artista',
+          builder: (context, visible) => _GroupList(
+            groups: visible,
+            grid: grid,
+            icon: Icons.person_outline,
+            emptyTitle: 'Nenhum artista',
+            emptyMessage: 'Os artistas vêm das tags dos seus arquivos.',
+            onOpen: (group) async {
+              final tracks = await widget.db.byArtist(group.name);
+              if (!mounted) return;
+              await _openCollection(group.displayName, 'Artista', tracks);
+            },
+          ),
         );
       case LibraryTab.playlists:
         return _PlaylistList(
@@ -616,7 +637,9 @@ class _TrackList extends StatelessWidget {
     required this.emptyMessage,
     required this.onPlay,
     required this.onMenu,
-    required this.onFavorite,
+    required this.controller,
+    required this.db,
+    required this.onChanged,
     this.emptyAction,
     this.onEmptyAction,
   });
@@ -629,7 +652,9 @@ class _TrackList extends StatelessWidget {
   final VoidCallback? onEmptyAction;
   final ValueChanged<MusicTrack> onPlay;
   final ValueChanged<MusicTrack> onMenu;
-  final ValueChanged<MusicTrack> onFavorite;
+  final PlaybackController controller;
+  final AuristenDatabase db;
+  final Future<void> Function() onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -682,14 +707,22 @@ class _TrackList extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
-                    InkResponse(
-                      onTap: () => onFavorite(track),
-                      child: Icon(
-                        track.isFavorite ? Icons.star : Icons.star_border,
-                        size: 18,
-                        color: track.isFavorite
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
+                    if (track.isFavorite)
+                      Icon(
+                        Icons.star,
+                        size: 14,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: TrackActionsButton(
+                        track: track,
+                        controller: controller,
+                        db: db,
+                        onChanged: onChanged,
+                        iconSize: 20,
+                        padding: EdgeInsets.zero,
                       ),
                     ),
                   ],
@@ -727,18 +760,21 @@ class _TrackList extends StatelessWidget {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(formatDuration(track.durationMs)),
-              IconButton(
-                tooltip: track.isFavorite
-                    ? 'Remover dos favoritos'
-                    : 'Favoritar',
-                icon: Icon(
-                  track.isFavorite ? Icons.star : Icons.star_border,
-                  color: track.isFavorite
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
+              if (track.isFavorite)
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: Icon(
+                    Icons.star,
+                    size: 16,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
-                onPressed: () => onFavorite(track),
+              Text(formatDuration(track.durationMs)),
+              TrackActionsButton(
+                track: track,
+                controller: controller,
+                db: db,
+                onChanged: onChanged,
               ),
             ],
           ),
@@ -898,7 +934,7 @@ class _PlaylistList extends StatelessWidget {
 }
 
 /// Album / artist / genre contents.
-class CollectionPage extends StatelessWidget {
+class CollectionPage extends StatefulWidget {
   const CollectionPage({
     super.key,
     required this.title,
@@ -918,37 +954,59 @@ class CollectionPage extends StatelessWidget {
   final PlaybackController controller;
   final Future<void> Function() onChanged;
 
-  Future<void> _play(
-    BuildContext context, {
-    int startIndex = 0,
-    bool shuffle = false,
-  }) async {
-    if (tracks.isEmpty) return;
+  @override
+  State<CollectionPage> createState() => _CollectionPageState();
+}
+
+class _CollectionPageState extends State<CollectionPage> {
+  late List<MusicTrack> _tracks = widget.tracks;
+
+  Future<void> _play({int startIndex = 0, bool shuffle = false}) async {
+    if (_tracks.isEmpty) return;
     if (shuffle) {
-      await controller.playShuffled(tracks);
+      await widget.controller.playShuffled(_tracks);
     } else {
-      await controller.setQueue(tracks, startIndex: startIndex);
+      await widget.controller.setQueue(_tracks, startIndex: startIndex);
     }
-    if (!context.mounted) return;
+    if (!mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PlayerScreen(controller: controller, settings: settings, db: db),
+        builder: (_) => PlayerScreen(
+          controller: widget.controller,
+          settings: widget.settings,
+          db: widget.db,
+        ),
       ),
     );
   }
 
+  /// A favorite or playlist change made from a row: updates the library
+  /// behind this page and the stars shown here.
+  Future<void> _changed() async {
+    await widget.onChanged();
+    final favorites = await widget.db.tracks(favoritesOnly: true);
+    if (!mounted) return;
+    final ids = {for (final track in favorites) track.id};
+    setState(() {
+      _tracks = [
+        for (final track in _tracks)
+          track.copyWith(isFavorite: ids.contains(track.id)),
+      ];
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tracks = _tracks;
     return Scaffold(
       appBar: AppBar(
-        title: Text(title),
+        title: Text(widget.title),
         actions: [
           if (tracks.isNotEmpty)
             IconButton(
               tooltip: 'Tocar em ordem aleatória',
               icon: const Icon(Icons.shuffle),
-              onPressed: () => _play(context, shuffle: true),
+              onPressed: () => _play(shuffle: true),
             ),
         ],
       ),
@@ -956,7 +1014,7 @@ class CollectionPage extends StatelessWidget {
           ? null
           : FloatingActionButton(
               tooltip: 'Tocar tudo',
-              onPressed: () => _play(context),
+              onPressed: _play,
               child: const Icon(Icons.play_arrow),
             ),
       body: tracks.isEmpty
@@ -981,18 +1039,25 @@ class CollectionPage extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  onTap: () => _play(context, startIndex: index),
+                  onTap: () => _play(startIndex: index),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (track.isFavorite)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: Icon(
+                            Icons.star,
+                            size: 16,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
                       Text(formatDuration(track.durationMs)),
-                      IconButton(
-                        tooltip: 'Adicionar à playlist',
-                        icon: const Icon(Icons.playlist_add),
-                        onPressed: () async {
-                          await showAddToPlaylist(context, db, [track]);
-                          await onChanged();
-                        },
+                      TrackActionsButton(
+                        track: track,
+                        controller: widget.controller,
+                        db: widget.db,
+                        onChanged: _changed,
                       ),
                     ],
                   ),

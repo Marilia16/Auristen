@@ -47,6 +47,7 @@ Future<void> main() async {
       builder: () => AuristenAudioHandler(controller),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'app.auristen.playback',
+        androidNotificationIcon: 'drawable/ic_stat_music',
         androidNotificationChannelName: 'Reprodução',
         androidNotificationChannelDescription:
             'Controles de reprodução do Auristen',
@@ -109,33 +110,40 @@ class _AuristenAppState extends State<AuristenApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Auristen',
-      debugShowCheckedModeBanner: false,
-      // Follows the system theme and updates while the app is running.
-      themeMode: ThemeMode.system,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2F6F62),
-          brightness: Brightness.light,
+    // Rebuilds when the person changes the theme in Settings.
+    return ListenableBuilder(
+      listenable: widget.settings,
+      builder: (context, _) => MaterialApp(
+        title: 'Auristen',
+        debugShowCheckedModeBanner: false,
+        themeMode: switch (widget.settings.theme) {
+          AppTheme.system => ThemeMode.system,
+          AppTheme.light => ThemeMode.light,
+          AppTheme.dark => ThemeMode.dark,
+        },
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF2F6F62),
+            brightness: Brightness.light,
+          ),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2F6F62),
-          brightness: Brightness.dark,
+        darkTheme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF2F6F62),
+            brightness: Brightness.dark,
+          ),
+          // Black background in dark mode, as requested.
+          scaffoldBackgroundColor: Colors.black,
+          useMaterial3: true,
         ),
-        // Android: black background in dark mode, as requested.
-        scaffoldBackgroundColor: Colors.black,
-        useMaterial3: true,
-      ),
-      home: AppShell(
-        db: widget.db,
-        scanner: widget.scanner,
-        settings: widget.settings,
-        controller: widget.controller,
-        audioWarning: widget.audioWarning,
+        home: AppShell(
+          db: widget.db,
+          scanner: widget.scanner,
+          settings: widget.settings,
+          controller: widget.controller,
+          audioWarning: widget.audioWarning,
+        ),
       ),
     );
   }

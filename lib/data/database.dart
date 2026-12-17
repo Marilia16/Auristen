@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../stats/history_sync.dart';
 import 'alphabetical.dart';
 import 'models.dart';
 import 'schema.dart';
@@ -371,6 +372,44 @@ class AuristenDatabase {
 
   Future<void> insertHistory(ListeningSession session) =>
       db.insert('play_history', session.toRow());
+
+  /// Whole listening history, oldest first, for the export file.
+  Future<List<Map<String, Object?>>> historyRows() => db.query(
+    'play_history',
+    columns: historyColumns,
+    orderBy: 'started_at ASC, id ASC',
+  );
+
+  /// Adds history rows that came from another device. Rows that already exist
+  /// (see [historyKey]) are skipped, so importing the same file twice changes
+  /// nothing. Everything is saved in one transaction: either all new rows
+  /// enter or none does.
+  Future<HistoryImportResult> importHistory(
+    List<Map<String, Object?>> rows,
+  ) async {
+    final existing = await db.query(
+      'play_history',
+      columns: ['started_at', 'title', 'artist', 'listened_ms'],
+    );
+    final seen = {for (final row in existing) historyKey(row)};
+    var added = 0;
+    var duplicates = 0;
+    await db.transaction((txn) async {
+      final batch = txn.batch();
+      for (final row in rows) {
+        if (!seen.add(historyKey(row))) {
+          duplicates++;
+          continue;
+        }
+        batch.insert('play_history', {
+          for (final column in historyColumns) column: row[column],
+        });
+        added++;
+      }
+      await batch.commit(noResult: true);
+    });
+    return HistoryImportResult(added: added, duplicates: duplicates);
+  }
 
   Future<Retrospective> retrospective(StatsPeriod period) async {
     final start = period.startDay;

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_info.dart';
 import '../core/app_settings.dart';
 import '../data/database.dart';
 import '../data/models.dart';
 import '../library/folder_picker.dart';
 import '../library/scanner.dart';
+import '../stats/history_transfer.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
@@ -30,7 +32,20 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
+    widget.settings.addListener(_onSettings);
     _load();
+  }
+
+  @override
+  void dispose() {
+    widget.settings.removeListener(_onSettings);
+    super.dispose();
+  }
+
+  /// Redraws the switches and the theme selector as soon as a preference
+  /// changes.
+  void _onSettings() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -110,8 +125,37 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           ListTile(
             title: const Text('Tema'),
-            subtitle: const Text('Segue o tema claro/escuro do sistema.'),
-            trailing: const Icon(Icons.brightness_auto),
+            subtitle: Text(switch (widget.settings.theme) {
+              AppTheme.system => 'Segue o tema claro/escuro do sistema.',
+              AppTheme.light => 'Sempre claro.',
+              AppTheme.dark => 'Sempre escuro.',
+            }),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SegmentedButton<AppTheme>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: AppTheme.system,
+                  icon: Icon(Icons.brightness_auto),
+                  label: Text('Sistema'),
+                ),
+                ButtonSegment(
+                  value: AppTheme.light,
+                  icon: Icon(Icons.light_mode_outlined),
+                  label: Text('Claro'),
+                ),
+                ButtonSegment(
+                  value: AppTheme.dark,
+                  icon: Icon(Icons.dark_mode_outlined),
+                  label: Text('Escuro'),
+                ),
+              ],
+              selected: {widget.settings.theme},
+              onSelectionChanged: (selection) =>
+                  widget.settings.setTheme(selection.first),
+            ),
           ),
           const Divider(),
           Padding(
@@ -172,6 +216,31 @@ class _SettingsPageState extends State<SettingsPage> {
           const Divider(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              'Retrospectiva entre aparelhos',
+              style: theme.textTheme.titleMedium,
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: const Text('Exportar histórico'),
+            subtitle: const Text(
+              'Salva em um arquivo .json tudo o que você ouviu neste aparelho.',
+            ),
+            onTap: () => exportHistoryFlow(context, widget.db),
+          ),
+          ListTile(
+            leading: const Icon(Icons.download),
+            title: const Text('Importar histórico'),
+            subtitle: const Text(
+              'Lê o arquivo .json de outro aparelho e soma ao histórico daqui. '
+              'Nada é duplicado, então pode importar quantas vezes quiser.',
+            ),
+            onTap: () => importHistoryFlow(context, widget.db),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             child: Text('Privacidade', style: theme.textTheme.titleMedium),
           ),
           const ListTile(
@@ -180,22 +249,30 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: Text(
               'Biblioteca, capas, playlists, favoritos, letras, histórico e '
               'configurações ficam em um banco local. O app não tem conta, '
-              'servidor, sincronização ou coleta de dados. Tocar músicas locais '
-              'não usa internet.',
+              'servidor ou coleta de dados. Só vai para fora do aparelho o '
+              'arquivo de histórico que você mesmo exportar. Tocar músicas '
+              'locais não usa internet.',
             ),
           ),
           const ListTile(
             leading: Icon(Icons.shield_outlined),
             title: Text('Seus arquivos não são alterados'),
             subtitle: Text(
-              'O Auristen só lê os arquivos. Nada é movido, copiado, '
-              'modificado ou apagado. Também não há envio de áudio para '
-              'serviços externos.',
+              'O Auristen só lê as suas músicas. Nada é movido, copiado, '
+              'modificado ou apagado. A única coisa que ele grava fora do '
+              'banco é o arquivo de histórico, na pasta que você escolher ao '
+              'exportar. Também não há envio de áudio para serviços '
+              'externos.',
             ),
+          ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text('Sobre', style: theme.textTheme.titleMedium),
           ),
           const ListTile(
             leading: Icon(Icons.info_outline),
-            title: Text('Auristen 1.0.0'),
+            title: Text('$appName versão $appVersion'),
             subtitle: Text('Flutter • SQLite local'),
           ),
         ],

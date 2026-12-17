@@ -1,10 +1,18 @@
 # Auristen
 
+**Versão 1.0.1**
+
 Reprodutor de música pessoal, local e offline, em Flutter. Nada de contas,
 servidor, nuvem ou coleta de dados. O app apenas lê os arquivos que você aponta.
 
 ## O que já funciona
 
+- Retrospectiva entre aparelhos: Configurações → *Exportar histórico* salva um
+  arquivo `auristen-historico-...json`; *Importar histórico* lê o arquivo de
+  outro aparelho e soma ao histórico daqui, sem duplicar (pode importar o mesmo
+  arquivo várias vezes). Só o histórico viaja; o app continua sem conta nem
+  servidor. O único arquivo que o app grava fora do banco é esse, na pasta que
+  você escolher ao exportar.
 - Banco SQLite local com exatamente o esquema de `uploads/auristen_schema.sql`
   (`lib/data/schema.dart`). Nenhuma tabela foi alterada.
 - Importação de pastas (Linux: caminho no disco), listagem e remoção da

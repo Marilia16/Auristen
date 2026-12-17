@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../core/app_info.dart';
+
 /// A lyrics version returned by LRCLIB.
 class LyricCandidate {
   const LyricCandidate({
@@ -37,7 +39,7 @@ class LrclibClient {
   final Duration timeout;
 
   static const _base = 'https://lrclib.net/api';
-  static const _userAgent = 'Auristen/1.0.0 (local music player)';
+  static const _userAgent = '$appName/$appVersion (local music player)';
 
   Future<List<LyricCandidate>> search({
     required String title,

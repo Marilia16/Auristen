@@ -25,3 +25,21 @@ freecode reads this file before every change. Add anything it should always reme
 - Ordem alfabética com acentos em `lib/data/alphabetical.dart` (aplicada em `tracks()` e `byArtist()`).
 - APK não gerado: falta JDK/Android SDK neste ambiente; `tool/build-apk.sh` documenta o caminho no Arch.
 - Tentativa de APK nesta rodada: JDK 17 + SDK Android (platform 36, build-tools 36) instalados à mão; download oficial funcionou só pelo curl e o Java precisou de `-Djava.net.preferIPv6Addresses=true` (o container resolve só IPv6). O daemon do Gradle foi morto por OOM com 4 GB, então nenhum APK foi gerado. Nada disso ficou no projeto: SDK removido, gradle.properties está no valor original.
+
+## Busca, filtro por letra e ícone
+- Abas Músicas e Artistas usam `FilterableLibrary` (`lib/ui/library_filter.dart`): campo de busca + ícone de filtro que abre uma folha com as letras (Todas, #, A-Z; etiqueta "Letra X ✕" quando ativo). Lógica pura em `lib/data/alphabetical.dart` (`initialLetter`, `searchKey`, `matchesSearch`: ignora acento/caixa/apóstrofo; todas as palavras digitadas precisam aparecer). Ao tocar numa música, a fila é sempre a biblioteca inteira (busca/filtro só ajudam a achar; não limitam a fila). Favoritas e Playlists não têm filtro.
+- Testes novos em `test/library_filter_test.dart` (não rodados no contêiner: sem Flutter).
+- Ícone: fonte em `assets/icons/icon_source.jpg`; `python3 tool/gen_icons.py` regenera os PNGs do Android (clássico + adaptativo, fundo `#2B221D`) e do Linux (`assets/icons/auristen-N.png`). Notificação de reprodução usa `drawable/ic_stat_music` (silhueta). `tool/instalar.sh` instala os PNGs em hicolor e apaga o `auristen.svg` antigo; a janela usa `gtk_window_set_default_icon_name("auristen")`.
+- Tema: `AppTheme` (sistema/claro/escuro) em `AppSettings`, salvo na chave `theme_mode`; `main.dart` escuta as configurações e a tela Configurações tem um `SegmentedButton`. Teste em `test/theme_setting_test.dart`.
+- Patches locais em `~/.pub-cache/.../shared_storage-0.8.1/android/build.gradle` (jcenter→mavenCentral, namespace, Java 17, compileSdk 35) são necessários para compilar o APK com Gradle 9; ficam fora do projeto.
+
+## Versão 1.0.1: menu de três pontinhos
+- Versão em `lib/core/app_info.dart` (`appVersion`), igual à de `pubspec.yaml` (`1.0.1+2`); `test/version_test.dart` confere. Aparece em Configurações → Sobre e no User-Agent do LRCLIB.
+- `TrackActionsButton` (`lib/ui/track_actions.dart`) é o botão ⋮ de cada música: Tocar em seguida, Favoritar, Adicionar à playlist, Adicionar ao fim da fila (+ Remover da playlist dentro de playlists). Usado em Músicas, Favoritas, `CollectionPage` (artista/álbum, agora Stateful) e página da playlist. A estrela/botão de playlist soltos saíram das linhas; favoritas ganham uma estrela pequena indicativa. O menu de segurar continua.
+
+## Sincronizar a retrospectiva (histórico) entre aparelhos
+- Manual, por arquivo JSON. Formato e regras (puro Dart) em `lib/stats/history_sync.dart`: `kind: auristen-historico`, `format: 1`, lista `history` com as colunas de `play_history` (sem `id`/`track_id`). Dedupe por `historyKey` (started_at + título + artista + listened_ms), então importar o mesmo arquivo de novo não duplica.
+- Banco: `historyRows()` e `importHistory()` (transação única) em `lib/data/database.dart`. Telas/arquivos em `lib/stats/history_transfer.dart`; botões em Configurações → "Retrospectiva entre aparelhos".
+- Android: importar = `saf.openDocument` (seletor de arquivos) + `getDocumentContent`; exportar = `saf.openDocumentTree(grantWritePermission: true, persistablePermission: false)` + `saf.createFileAsBytes`. Assinaturas conferidas no código do shared_storage v0.8.1 (GitHub). Linux: caminho digitado (arquivo, ou pasta com `auristen-historico-*.json`).
+- Só o histórico viaja. Favoritas/playlists não (dependem das músicas de cada aparelho).
+- Testes: `test/history_sync_test.dart` (não rodados no contêiner).

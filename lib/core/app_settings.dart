@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 
 import '../data/database.dart';
 
+/// Which theme the app uses: follow the system or force light/dark.
+enum AppTheme { system, light, dark }
+
 /// User preferences persisted in the `settings` table.
 class AppSettings extends ChangeNotifier {
   AppSettings(this.db);
@@ -12,13 +15,16 @@ class AppSettings extends ChangeNotifier {
 
   static const coverBackgroundKey = 'cover_background';
   static const gridViewKey = 'grid_view';
+  static const themeKey = 'theme_mode';
 
   bool _coverBackground = !Platform.isAndroid;
   bool _gridView = true;
+  AppTheme _theme = AppTheme.system;
   bool _loaded = false;
 
   bool get coverBackground => _coverBackground;
   bool get gridView => _gridView;
+  AppTheme get theme => _theme;
   bool get loaded => _loaded;
 
   /// Android defaults to off, desktop to on (spec section 8).
@@ -31,6 +37,11 @@ class AppSettings extends ChangeNotifier {
     }
     final grid = await db.setting(gridViewKey);
     _gridView = grid == null ? true : grid == 'true';
+    final theme = await db.setting(themeKey);
+    _theme = AppTheme.values.firstWhere(
+      (value) => value.name == theme,
+      orElse: () => AppTheme.system,
+    );
     _loaded = true;
     notifyListeners();
   }
@@ -45,5 +56,13 @@ class AppSettings extends ChangeNotifier {
     _gridView = value;
     notifyListeners();
     await db.setSetting(gridViewKey, value.toString());
+  }
+
+  /// Applies right away (the whole app listens) and is remembered.
+  Future<void> setTheme(AppTheme value) async {
+    if (_theme == value) return;
+    _theme = value;
+    notifyListeners();
+    await db.setSetting(themeKey, value.name);
   }
 }
