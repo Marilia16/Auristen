@@ -120,3 +120,35 @@ O código não tem dependência exclusiva de Linux na camada Dart, mas o backend
   Android SDK nem MPV, então **não foi possível compilar nem executar o app
   aqui**. A verificação feita foi `flutter analyze` (sem problemas) e
   `flutter test` (35 testes passando).
+
+## Android: ajuste no plugin `shared_storage`
+
+O plugin `shared_storage` 0.8.1 (seletor de pastas do Android) está sem manutenção e
+não compila com o Gradle 9 do projeto. Antes de gerar o APK pela primeira vez,
+corrija o `build.gradle` dele na sua cópia local do pub (`~/.pub-cache`). Isso fica
+fora do projeto, então precisa ser refeito em cada máquina (e se rodar
+`flutter pub cache clean`). No bash:
+
+```sh
+P=~/.pub-cache/hosted/pub.dev/shared_storage-0.8.1/android
+cp $P/build.gradle $P/build.gradle.bak
+sed -i 's/jcenter()/mavenCentral()/g' $P/build.gradle           # jcenter foi removido
+sed -i -E 's/compileSdkVersion [0-9]+/compileSdkVersion 35/' $P/build.gradle
+grep -q namespace $P/build.gradle || {                           # exigido pelo AGP novo
+  PKG=$(grep -o 'package="[^"]*"' $P/src/main/AndroidManifest.xml | cut -d'"' -f2)
+  sed -i "0,/^android {/s//android {\n    namespace '$PKG'/" $P/build.gradle
+}
+# Java e Kotlin no mesmo alvo (17)
+grep -q compileOptions $P/build.gradle || sed -i '/namespace /a\    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }' $P/build.gradle
+```
+
+No fish, troque `P=...` por `set P ~/.pub-cache/hosted/pub.dev/shared_storage-0.8.1/android`
+e use `if not grep -q ...; ...; end` no lugar dos `||`. O AppImage do Linux não
+precisa disso (o plugin só é usado no Android).
+
+### Se o app fechar ao tocar música (só no APK de release)
+
+O ícone da notificação (`drawable/ic_stat_music`) é procurado pelo nome em tempo de
+execução. O arquivo `android/app/src/main/res/raw/keep.xml` impede o build de
+release de apagá-lo; não remova.
+
