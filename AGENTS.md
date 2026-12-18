@@ -1,7 +1,5 @@
 # Project notes
 
-freecode reads this file before every change. Add anything it should always remember about this project.
-
 ## Auristen notes
 - Flutter app (Android + Linux). DB schema copied verbatim into lib/data/schema.dart; do not alter tables.
 - Stack: sqflite(+ffi on Linux), audio_metadata_reader, just_audio(+media_kit on Linux), audio_service, shared_storage for SAF.
