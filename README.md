@@ -26,12 +26,12 @@ O Auristen é um reprodutor de música para **Android** e **Linux** que toca os 
 
 Não existe conta, servidor, anúncio nem coleta de dados. Nada é movido, copiado ou apagado das suas pastas de música, e tocar música local não usa internet.
 
-Além de tocar, o Auristen guarda o que você realmente ouviu e monta a sua **retrospectiva**: as músicas, artistas e gêneros mais ouvidos, o mês de destaque, a sequência de dias ouvindo. E, se você usa o app no celular e no computador, dá para **somar o histórico dos dois aparelhos** com um arquivo, sem nenhum servidor no meio.
+Além de tocar, o Auristen guarda o que você realmente ouviu e monta a sua **retrospectiva**: as músicas e artistas mais ouvidos, o mês de destaque, a sequência de dias ouvindo. E, se você usa o app no celular e no computador, dá para **somar o histórico dos dois aparelhos** com um arquivo, sem nenhum servidor no meio.
 
 ## Funções
 
 - **Sua biblioteca, do seu jeito**: escolha as pastas e o Auristen lê título, artista, álbum, gênero e capa dos arquivos (MP3, FLAC, M4A, OGG, Opus e WAV). Reescanear só relê o que é novo ou mudou; arquivo que sumiu é marcado, não apagado. Remover uma pasta do app nunca apaga os arquivos.
-- **Navegação**: Músicas, Álbuns, Artistas, Gêneros, Playlists e Favoritas, em grade ou em lista.
+- **Navegação**: Músicas, Artistas, Playlists e Favoritas, em grade ou em lista.
 - **Busca e filtro por letra**: ache uma música no meio de milhares digitando um pedaço do nome (ignora acento e maiúsculas), ou filtre pela letra inicial em Músicas e Artistas.
 - **Menu ⋮ em cada música**: tocar em seguida, favoritar, adicionar à playlist ou ao fim da fila, sem encher a tela de botões.
 - **Player**: fila que dá para reordenar, modo aleatório, repetir (fila ou música), volume e barra de progresso. Mostra a capa, com fundo opcional borrado e cor de destaque tirada da capa.
@@ -143,12 +143,12 @@ Auristen is a music player for **Android** and **Linux** that plays the audio fi
 
 There are no accounts, servers, ads or data collection. Nothing is moved, copied or deleted from your music folders, and playing local music does not use the internet.
 
-Besides playing music, Auristen keeps track of what you really listened to and builds your **recap**: your most played songs, artists and genres, your top month, your listening streak. If you use the app on your phone and on your computer, you can **merge the listening history of both devices** with a single file, with no server in between.
+Besides playing music, Auristen keeps track of what you really listened to and builds your **recap**: your most played songs and artists, your top month, your listening streak. If you use the app on your phone and on your computer, you can **merge the listening history of both devices** with a single file, with no server in between.
 
 ### Features
 
-- **Your library, your way**: pick your folders and Auristen reads title, artist, album, genre and cover art from your files (MP3, FLAC, M4A, OGG, Opus and WAV). Rescanning only reads what is new or changed; a file that disappeared is flagged, not deleted. Removing a folder from the app never deletes any file.
-- **Browsing**: Songs, Albums, Artists, Genres, Playlists and Favorites, as a grid or a list.
+- **Your library, your way**: pick your folders and Auristen reads title, artist  and cover art from your files (MP3, FLAC, M4A, OGG, Opus and WAV). Rescanning only reads what is new or changed; a file that disappeared is flagged, not deleted. Removing a folder from the app never deletes any file.
+- **Browsing**: Songs, Artists, Playlists and Favorites, as a grid or a list.
 - **Search and first-letter filter**: find a song among thousands by typing part of its name (accents and case are ignored), or filter by the first letter in Songs and Artists.
 - **⋮ menu on every song**: play next, favorite, add to a playlist or to the end of the queue, without cluttering the screen with buttons.
 - **Player**: reorderable queue, shuffle, repeat (queue or song), volume and a progress bar. It shows the cover art, with an optional blurred background and an accent color taken from the cover.
