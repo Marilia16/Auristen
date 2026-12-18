@@ -13,16 +13,10 @@
   &nbsp;·&nbsp; Android (APK) &nbsp;·&nbsp; Linux (AppImage)
 </div>
 
-<!--
-  IMAGENS: coloque prints do app em docs/img/ (por exemplo tela-biblioteca.png
-  e tela-player.png). Depois apague a linha de abertura e a de fechamento deste
-  comentário, deixando só o bloco abaixo.
-
 <div align="center">
-  <img src="docs/img/tela-biblioteca.png" width="48%" alt="Biblioteca">
-  <img src="docs/img/tela-player.png" width="48%" alt="Player">
+  <img src="docs/img/biblioteca.png" width="48%" alt="Biblioteca do Auristen">
+  <img src="docs/img/player.png" width="48%" alt="Player do Auristen">
 </div>
--->
 
 ## Sobre
 
