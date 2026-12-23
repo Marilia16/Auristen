@@ -1,24 +1,126 @@
 <div align="center">
-  <img src="assets/icons/auristen-256.png" width="96" alt="Logo do Auristen">
+  <img src="assets/icons/auristen-256.png" width="96" alt="Auristen logo">
   <h1>Auristen</h1>
-  Um reprodutor de música pessoal, local e offline <br>
-  Toque as músicas que você já tem, sem conta, sem anúncios e sem internet.
+  A personal, local, offline music player <br>
+  Play the music you already have — no account, no ads, no internet.
   <br><br>
-  <a href="https://github.com/Marilia16/Auristen/releases/latest"><img src="https://img.shields.io/github/v/release/Marilia16/Auristen?label=vers%C3%A3o" alt="Última versão"></a>
+  <a href="https://github.com/Marilia16/Auristen/releases/latest"><img src="https://img.shields.io/github/v/release/Marilia16/Auristen?label=version" alt="Latest version"></a>
   <a href="https://github.com/Marilia16/Auristen/releases"><img src="https://img.shields.io/github/downloads/Marilia16/Auristen/total?label=downloads" alt="Downloads"></a>
-  <a href="https://github.com/Marilia16/Auristen/commits/main"><img src="https://img.shields.io/github/last-commit/Marilia16/Auristen?label=%C3%BAltimo%20commit" alt="Último commit"></a>
-  <a href="https://github.com/Marilia16/Auristen/stargazers"><img src="https://img.shields.io/github/stars/Marilia16/Auristen" alt="Estrelas"></a>
+  <a href="https://github.com/Marilia16/Auristen/commits/main"><img src="https://img.shields.io/github/last-commit/Marilia16/Auristen?label=last%20commit" alt="Last commit"></a>
+  <a href="https://github.com/Marilia16/Auristen/stargazers"><img src="https://img.shields.io/github/stars/Marilia16/Auristen" alt="Stars"></a>
   <br><br>
-  <a href="https://github.com/Marilia16/Auristen/releases/latest"><b>⬇️ Baixar a última versão</b></a>
-  &nbsp;·&nbsp; Android (APK) &nbsp;·&nbsp; Linux (AppImage) &nbsp;·&nbsp; Windows (em breve)
+  <a href="https://github.com/Marilia16/Auristen/releases/latest"><b>⬇️ Download the latest version</b></a>
+  &nbsp;·&nbsp; Android (APK) &nbsp;·&nbsp; Linux (AppImage) &nbsp;·&nbsp; Windows (coming soon)
   <br><br>
-  <sub>🇧🇷 Português &nbsp;·&nbsp; <a href="#english">🇬🇧 English</a></sub>
+  <sub>🇬🇧 English &nbsp;·&nbsp; <a href="#sobre">🇧🇷 Português</a></sub>
 </div>
 
 <div align="center">
-  <img src="docs/img/biblioteca.png" width="48%" alt="Biblioteca do Auristen">
-  <img src="docs/img/player.png" width="48%" alt="Player do Auristen">
+  <img src="docs/img/biblioteca.png" width="48%" alt="Auristen library">
+  <img src="docs/img/player.png" width="48%" alt="Auristen player">
 </div>
+
+## About
+
+Auristen is a music player for **Android** and **Linux** that plays the audio files you already have on your device. It reads the folders you choose, shows your library and keeps everything in a database on the device itself.
+
+There are no accounts, servers, ads or data collection. Nothing is moved, copied or deleted from your music folders, and playing local music does not use the internet.
+
+Besides playing music, Auristen keeps track of what you really listened to and builds your **recap**: your most played songs and artists, your listening streak and, in the yearly recap, your top month. If you use the app on your phone and on your computer, you can **merge the listening history of both devices** with a single file, with no server in between.
+
+## Features
+
+- **Your library, your way**: pick your folders and Auristen reads title, artist and cover art from your files (MP3, FLAC, M4A, OGG, Opus and WAV). Rescanning only reads what is new or changed; a file that disappeared is flagged, not deleted. Removing a folder from the app never deletes any file.
+- **Browsing**: Songs, Artists, Playlists and Favorites, as a grid or a list.
+- **Search and first-letter filter**: find a song among thousands by typing part of its name (accents and case are ignored), or filter by the first letter in Songs and Artists.
+- **⋮ menu on every song**: play next, favorite, add to a playlist or to the end of the queue, without cluttering the screen with buttons.
+- **Player**: reorderable queue, shuffle, repeat (queue or song), volume and a progress bar. It shows the cover art, with an optional blurred background and an accent color taken from the cover.
+- **Controls outside the app**: notification and lock screen on Android.
+- **Playlists**: create, rename, reorder, pick a cover and delete, without touching any file.
+- **Recap**: counts the time you actually listened (pausing or skipping ahead does not count) and only counts a listen from 50% of the song.
+- **History across devices**: export your history to a `.json` file and import it on the other device. The two are added together, with no duplicates.
+- **Lyrics**: optional lookup on [LRCLIB](https://lrclib.net) when you ask for it, or paste your own (plain text or synced LRC).
+- **Light, dark or automatic theme**, applied instantly.
+
+## Installation
+
+Download the file for your device from the [latest release](https://github.com/Marilia16/Auristen/releases/latest), in the **Assets** section (ignore "Source code": it is just the project's code).
+
+### Android
+
+1. Download `auristen.apk` and open it on your phone.
+2. Allow installing unknown apps when Android asks.
+3. If Google Play Protect warns that the app is not verified, tap **Install anyway**. It shows up because the app does not come from the Play Store.
+
+To update, install the new version over the old one: your library, playlists and history are kept.
+
+### Linux (64-bit)
+
+1. Download `Auristen-<version>-x86_64.AppImage`.
+2. Make it executable (right click → Properties → Permissions → *Allow executing as a program*) and double-click it.
+
+The audio player is bundled inside the file, so there is nothing else to install. If it does not open, see [docs/BAIXAR-NO-LINUX.md](docs/BAIXAR-NO-LINUX.md) (in Portuguese: FUSE, application menu and more).
+
+### Windows
+
+> [!NOTE]
+> **We are working on a Windows version.** There is no release date yet. For now Auristen is available only for Android and Linux. When the Windows version is ready, it will show up in the repository's [Releases](https://github.com/Marilia16/Auristen/releases).
+
+## Recap across devices
+
+1. On the source device: **Settings → Export history**. It saves an `auristen-historico-...json` file.
+2. Move the file to the other device (Syncthing, Drive, a cable, whatever you prefer).
+3. On the other device: **Settings → Import history**.
+
+Each listen is identified by the moment it started, the song and the time listened, so importing the same file again does not duplicate anything. Only the history travels; favorites and playlists depend on each device's own songs and stay where they are.
+
+## Privacy
+
+Everything stays in the local database and in the app's cover cache folder. No audio, tag or history leaves the device. Playing local music does not use the internet. The lyrics lookup on LRCLIB, when you ask for it, sends only the title, artist, album and duration. The only thing the app writes outside its database is the history file, in the folder you choose when exporting.
+
+## Development
+
+Auristen is written in [Flutter](https://flutter.dev) (Dart). The database is SQLite, audio is [just_audio](https://pub.dev/packages/just_audio) (on Linux, through `just_audio_media_kit`/mpv), the Android notification comes from `audio_service`, and folders on Android are read through the system picker (SAF).
+
+```sh
+./tool/run-linux.sh        # checks dependencies, prepares the pinned Flutter and opens the app
+./tool/flutter test        # runs the tests
+./tool/build-apk.sh        # Android APK in dist/ (needs JDK 17 and the Android SDK)
+./tool/gerar-appimage.sh   # Linux AppImage in dist/
+```
+
+Build details are in [docs/BUILD.md](docs/BUILD.md) (in Portuguese). Release AppImages are built on GitHub (`.github/workflows/appimage.yml`) when a `v*` tag is pushed, on Ubuntu 22.04 so they open on more distros.
+
+```
+lib/
+  core/      preferences and app information
+  data/      schema, models and SQLite repository
+  library/   folder scanning and folder picker
+  playback/  playback controller + audio_service bridge
+  stats/     listened time and history transfer between devices
+  lyrics/    LRCLIB client and synced lyrics
+  ui/        screens (home, player, queue, playlists, settings)
+test/        tests for data, stats, search, theme and history
+docs/        build and installation guides
+tool/        scripts for running, installing, APK and AppImage
+```
+
+The APK is signed with the debug key, enough to install on your own device.
+
+## Found a bug or have a suggestion?
+
+Open an *issue* in the **Issues** tab of this repository. Tell us what happened, on which system (Android or Linux) and the app version (Settings → About). Screenshots, error messages and steps to reproduce help a lot, but any information is welcome. Ideas for improvements are welcome too.
+
+## Disclaimer
+
+> [!IMPORTANT]
+> Auristen is a player. It plays files you already have and does not download, host or distribute music. What you play, and where it comes from, is up to you.
+
+Auristen is not affiliated with LRCLIB or any of the other projects mentioned here.
+
+---
+
+<div align="right"><sub><a href="#about">🇬🇧 Read in English</a></sub></div>
 
 ## Sobre
 
@@ -130,91 +232,3 @@ Abra uma *issue* na aba **Issues** deste repositório. Conte o que aconteceu, em
 > O Auristen é um player. Ele toca arquivos que você já tem e não baixa, hospeda nem distribui músicas. O que você toca e de onde vem é por sua conta.
 
 O Auristen não tem relação com o LRCLIB nem com os outros projetos citados aqui.
-
----
-
-## English
-
-<div align="right"><sub><a href="#sobre">🇧🇷 Ler em português</a></sub></div>
-
-### About
-
-Auristen is a music player for **Android** and **Linux** that plays the audio files you already have on your device. It reads the folders you choose, shows your library and keeps everything in a database on the device itself.
-
-There are no accounts, servers, ads or data collection. Nothing is moved, copied or deleted from your music folders, and playing local music does not use the internet.
-
-Besides playing music, Auristen keeps track of what you really listened to and builds your **recap**: your most played songs and artists, your listening streak and, in the yearly recap, your top month. If you use the app on your phone and on your computer, you can **merge the listening history of both devices** with a single file, with no server in between.
-
-### Features
-
-- **Your library, your way**: pick your folders and Auristen reads title, artist and cover art from your files (MP3, FLAC, M4A, OGG, Opus and WAV). Rescanning only reads what is new or changed; a file that disappeared is flagged, not deleted. Removing a folder from the app never deletes any file.
-- **Browsing**: Songs, Artists, Playlists and Favorites, as a grid or a list.
-- **Search and first-letter filter**: find a song among thousands by typing part of its name (accents and case are ignored), or filter by the first letter in Songs and Artists.
-- **⋮ menu on every song**: play next, favorite, add to a playlist or to the end of the queue, without cluttering the screen with buttons.
-- **Player**: reorderable queue, shuffle, repeat (queue or song), volume and a progress bar. It shows the cover art, with an optional blurred background and an accent color taken from the cover.
-- **Controls outside the app**: notification and lock screen on Android.
-- **Playlists**: create, rename, reorder, pick a cover and delete, without touching any file.
-- **Recap**: counts the time you actually listened (pausing or skipping ahead does not count) and only counts a listen from 50% of the song.
-- **History across devices**: export your history to a `.json` file and import it on the other device. The two are added together, with no duplicates.
-- **Lyrics**: optional lookup on [LRCLIB](https://lrclib.net) when you ask for it, or paste your own (plain text or synced LRC).
-- **Light, dark or automatic theme**, applied instantly.
-
-### Installation
-
-Download the file for your device from the [latest release](https://github.com/Marilia16/Auristen/releases/latest), in the **Assets** section (ignore "Source code": it is just the project's code).
-
-**Android**
-
-1. Download `auristen.apk` and open it on your phone.
-2. Allow installing unknown apps when Android asks.
-3. If Google Play Protect warns that the app is not verified, tap **Install anyway**. It shows up because the app does not come from the Play Store.
-
-To update, install the new version over the old one: your library, playlists and history are kept.
-
-**Linux (64-bit)**
-
-1. Download `Auristen-<version>-x86_64.AppImage`.
-2. Make it executable (right click → Properties → Permissions → *Allow executing as a program*) and double-click it.
-
-The audio player is bundled inside the file, so there is nothing else to install. If it does not open, see [docs/BAIXAR-NO-LINUX.md](docs/BAIXAR-NO-LINUX.md) (in Portuguese: FUSE, application menu and more).
-
-**Windows**
-
-> [!NOTE]
-> **We are working on a Windows version.** There is no release date yet. For now Auristen is available only for Android and Linux. When the Windows version is ready, it will show up in the repository's [Releases](https://github.com/Marilia16/Auristen/releases).
-
-### Recap across devices
-
-1. On the source device: **Settings → Export history**. It saves an `auristen-historico-...json` file.
-2. Move the file to the other device (Syncthing, Drive, a cable, whatever you prefer).
-3. On the other device: **Settings → Import history**.
-
-Each listen is identified by the moment it started, the song and the time listened, so importing the same file again does not duplicate anything. Only the history travels; favorites and playlists depend on each device's own songs and stay where they are.
-
-### Privacy
-
-Everything stays in the local database and in the app's cover cache folder. No audio, tag or history leaves the device. Playing local music does not use the internet. The lyrics lookup on LRCLIB, when you ask for it, sends only the title, artist, album and duration. The only thing the app writes outside its database is the history file, in the folder you choose when exporting.
-
-### Development
-
-Auristen is written in [Flutter](https://flutter.dev) (Dart). The database is SQLite, audio is [just_audio](https://pub.dev/packages/just_audio) (on Linux, through `just_audio_media_kit`/mpv), the Android notification comes from `audio_service`, and folders on Android are read through the system picker (SAF).
-
-```sh
-./tool/run-linux.sh        # checks dependencies, prepares the pinned Flutter and opens the app
-./tool/flutter test        # runs the tests
-./tool/build-apk.sh        # Android APK in dist/ (needs JDK 17 and the Android SDK)
-./tool/gerar-appimage.sh   # Linux AppImage in dist/
-```
-
-Build details are in [docs/BUILD.md](docs/BUILD.md) (in Portuguese). Release AppImages are built on GitHub (`.github/workflows/appimage.yml`) when a `v*` tag is pushed, on Ubuntu 22.04 so they open on more distros.
-
-### Found a bug or have a suggestion?
-
-Open an *issue* in the **Issues** tab of this repository. Tell us what happened, on which system (Android or Linux) and the app version (Settings → About). Screenshots, error messages and steps to reproduce help a lot, but any information is welcome. Ideas for improvements are welcome too.
-
-### Disclaimer
-
-> [!IMPORTANT]
-> Auristen is a player. It plays files you already have and does not download, host or distribute music. What you play, and where it comes from, is up to you.
-
-Auristen is not affiliated with LRCLIB or any of the other projects mentioned here.
